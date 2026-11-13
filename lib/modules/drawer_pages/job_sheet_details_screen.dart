@@ -680,6 +680,12 @@ class _JobSheetDetailsScreenState extends State<JobSheetDetailsScreen> {
                 isDark,
               ),
             _buildDetailRow("QA Status", jobSheet.qaStatusLabel, isDark),
+            _buildDetailRow(
+              "QA Passed / Failed",
+              "${jobSheet.qaPassedCount} passed · ${jobSheet.qaFailedCount} failed"
+                  "${jobSheet.qaPendingCount > 0 ? ' · ${jobSheet.qaPendingCount} pending' : ''}",
+              isDark,
+            ),
             if (jobSheet.qaCheckedBy.isNotEmpty)
               _buildDetailRow("QA Checked By", jobSheet.qaCheckedBy, isDark),
             if (jobSheet.qaChecked.isNotEmpty)

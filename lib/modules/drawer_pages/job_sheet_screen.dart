@@ -1538,6 +1538,42 @@ class _JobSheetScreenState extends State<JobSheetScreen> {
                                             ),
                                           ],
                                         ),
+                                        const SizedBox(height: 8),
+                                        // QA passes / fails (a weekly
+                                        // report counts its days).
+                                        Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.check_circle_outline,
+                                              size: 14,
+                                              color: Colors.green,
+                                            ),
+                                            const SizedBox(width: 3),
+                                            Text(
+                                              'QA ${sheet.qaPassedCount}',
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.green,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            const Icon(
+                                              Icons.cancel_outlined,
+                                              size: 14,
+                                              color: Colors.redAccent,
+                                            ),
+                                            const SizedBox(width: 3),
+                                            Text(
+                                              '${sheet.qaFailedCount}',
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.redAccent,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                         const SizedBox(height: 12),
 
                                         // Project Name
