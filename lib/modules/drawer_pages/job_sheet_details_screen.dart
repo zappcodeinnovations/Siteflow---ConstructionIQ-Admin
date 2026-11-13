@@ -25,6 +25,23 @@ class JobSheetDetailsScreen extends StatefulWidget {
 class _JobSheetDetailsScreenState extends State<JobSheetDetailsScreen> {
   late JobSheet jobSheet;
   bool _submittingDecision = false;
+  // Every QA Pass / Fail on this sheet (newest first) and the totals - a
+  // sheet is checked on several factors, so all checks are kept.
+  List<Map<String, dynamic>> _qaHistory = const [];
+  int? _qaPassed;
+  int? _qaFailed;
+
+  void _applyQaHistory(Map data) {
+    final history = data['qa_history'];
+    if (history is List) {
+      _qaHistory = history
+          .whereType<Map>()
+          .map((e) => e.cast<String, dynamic>())
+          .toList();
+    }
+    _qaPassed = int.tryParse('${data['qa_passed_count'] ?? ''}') ?? _qaPassed;
+    _qaFailed = int.tryParse('${data['qa_failed_count'] ?? ''}') ?? _qaFailed;
+  }
   Map<int, String> _materialNamesById = const {};
   // isReviewable is purely status-based (submitted job sheets only) - it
   // has no awareness of whether the viewer is actually allowed to decide
@@ -85,6 +102,7 @@ class _JobSheetDetailsScreenState extends State<JobSheetDetailsScreen> {
       setState(() {
         jobSheet = detailed;
         _materialNamesById = resolvedNames;
+        _applyQaHistory(body['data'] as Map);
       });
     } catch (_) {
       // The list data remains usable if a detailed payload is temporarily unavailable.
@@ -387,6 +405,10 @@ class _JobSheetDetailsScreenState extends State<JobSheetDetailsScreen> {
             qaNotes: jobSheet.qaNotes,
             qaCheckedBy: jobSheet.qaCheckedBy,
             qaChecked: jobSheet.qaChecked,
+            operativeId: jobSheet.operativeId,
+            qaPassedCount: jobSheet.qaPassedCount,
+            qaFailedCount: jobSheet.qaFailedCount,
+            qaPendingCount: jobSheet.qaPendingCount,
             rawFields: jobSheet.rawFields,
             payload: jobSheet.payload,
             material: jobSheet.material,
@@ -468,11 +490,16 @@ class _JobSheetDetailsScreenState extends State<JobSheetDetailsScreen> {
             qaCheckedBy:
                 data['qa_checked_by']?.toString() ?? jobSheet.qaCheckedBy,
             qaChecked: data['qa_checked']?.toString() ?? jobSheet.qaChecked,
+            operativeId: jobSheet.operativeId,
+            qaPassedCount: jobSheet.qaPassedCount,
+            qaFailedCount: jobSheet.qaFailedCount,
+            qaPendingCount: jobSheet.qaPendingCount,
             rawFields: jobSheet.rawFields,
             payload: jobSheet.payload,
             material: jobSheet.material,
             materialsUsed: jobSheet.materialsUsed,
           );
+          _applyQaHistory(data);
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -683,8 +710,7 @@ class _JobSheetDetailsScreenState extends State<JobSheetDetailsScreen> {
             _buildDetailRow("QA Status", jobSheet.qaStatusLabel, isDark),
             _buildDetailRow(
               "QA Passed / Failed",
-              "${jobSheet.qaPassedCount} passed · ${jobSheet.qaFailedCount} failed"
-                  "${jobSheet.qaPendingCount > 0 ? ' · ${jobSheet.qaPendingCount} pending' : ''}",
+              "${_qaPassed ?? jobSheet.qaPassedCount} passed · ${_qaFailed ?? jobSheet.qaFailedCount} failed",
               isDark,
             ),
             if (jobSheet.qaCheckedBy.isNotEmpty)
@@ -693,6 +719,67 @@ class _JobSheetDetailsScreenState extends State<JobSheetDetailsScreen> {
               _buildDetailRow("QA Checked At", jobSheet.qaChecked, isDark),
             if (jobSheet.qaNotes.isNotEmpty)
               _buildDetailRow("QA Notes", jobSheet.qaNotes, isDark),
+            if (_qaHistory.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                "QA History",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : const Color(0xFF0F2C4A),
+                ),
+              ),
+              const SizedBox(height: 6),
+              ..._qaHistory.map((check) {
+                final result = '${check['result'] ?? ''}';
+                final color = result == 'passed'
+                    ? Colors.green
+                    : (result == 'failed' ? Colors.redAccent : Colors.grey);
+                final notes = '${check['notes'] ?? ''}';
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: isDark ? Colors.white12 : Colors.grey.shade300,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            '${check['result_label'] ?? result}',
+                            style: TextStyle(
+                              color: color,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            '${check['checked'] ?? ''}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if ('${check['checked_by'] ?? ''}'.isNotEmpty)
+                        Text(
+                          'by ${check['checked_by']}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      if (notes.isNotEmpty) Text(notes),
+                    ],
+                  ),
+                );
+              }),
+            ],
             const SizedBox(height: 12),
             Text(
               "QA Evaluation",
