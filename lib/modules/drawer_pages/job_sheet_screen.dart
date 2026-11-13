@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/operative_navigation.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/services/download_manager.dart';
 import 'job_sheet_controller.dart';
@@ -1612,6 +1613,8 @@ class _JobSheetScreenState extends State<JobSheetScreen> {
                                                   const SizedBox(height: 16),
                                                   _buildOperativeItem(
                                                     sheet.operative,
+                                                    operativeId:
+                                                        sheet.operativeId,
                                                   ),
                                                   if (!widget
                                                       .dailyReportsMode) ...[
@@ -1931,7 +1934,17 @@ class _JobSheetScreenState extends State<JobSheetScreen> {
     );
   }
 
-  Widget _buildOperativeItem(String operative) {
+  Widget _buildOperativeItem(String operative, {int? operativeId}) {
+    // Tapping the operative opens their Clock-In report.
+    return InkWell(
+      onTap: operativeId == null
+          ? null
+          : () => openOperativeClockInReport(context, operativeId),
+      child: _buildOperativeItemContent(operative),
+    );
+  }
+
+  Widget _buildOperativeItemContent(String operative) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final labelColor = isDark ? Colors.grey.shade400 : Colors.black54;
     final valueColor = isDark ? Colors.white : Colors.black87;

@@ -19,8 +19,15 @@ class TimesheetScreen extends StatefulWidget {
   // has been picked there. Left null, the screen shows all projects as
   // before and the user filters manually.
   final int? initialProjectId;
+  // Opened from an operative's name: that operative's Clock-In report over
+  // the last 30 days.
+  final int? initialOperatorId;
 
-  const TimesheetScreen({super.key, this.initialProjectId});
+  const TimesheetScreen({
+    super.key,
+    this.initialProjectId,
+    this.initialOperatorId,
+  });
 
   @override
   State<TimesheetScreen> createState() => _TimesheetScreenState();
@@ -34,9 +41,19 @@ class _TimesheetScreenState extends State<TimesheetScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_loadMoreWhenNeeded);
-    if (widget.initialProjectId != null) {
+    if (widget.initialProjectId != null || widget.initialOperatorId != null) {
       _controller.setAdvancedFilters(
-        project: widget.initialProjectId.toString(),
+        op: widget.initialOperatorId?.toString(),
+        project: widget.initialProjectId?.toString(),
+      );
+    }
+    if (widget.initialOperatorId != null) {
+      String day(DateTime d) =>
+          '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      final now = DateTime.now();
+      _controller.setDateRange(
+        day(now.subtract(const Duration(days: 30))),
+        day(now),
       );
     }
     _controller.fetchTimesheets();

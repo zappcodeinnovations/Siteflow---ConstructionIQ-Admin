@@ -32,6 +32,7 @@ class JobSheet {
   final String qaChecked;
   // QA results: for a weekly Daywork report, the week's daily diaries;
   // for a single job sheet, its own result (1 or 0).
+  final int? operativeId;
   final int qaPassedCount;
   final int qaFailedCount;
   final int qaPendingCount;
@@ -72,6 +73,7 @@ class JobSheet {
     required this.qaNotes,
     required this.qaCheckedBy,
     required this.qaChecked,
+    this.operativeId,
     this.qaPassedCount = 0,
     this.qaFailedCount = 0,
     this.qaPendingCount = 0,
@@ -122,6 +124,7 @@ class JobSheet {
       qaNotes: json['qa_notes']?.toString() ?? '',
       qaCheckedBy: json['qa_checked_by']?.toString() ?? '',
       qaChecked: json['qa_checked']?.toString() ?? '',
+      operativeId: int.tryParse('${json['operative_id'] ?? ''}'),
       qaPassedCount: int.tryParse('${json['qa_passed_count'] ?? 0}') ?? 0,
       qaFailedCount: int.tryParse('${json['qa_failed_count'] ?? 0}') ?? 0,
       qaPendingCount: int.tryParse('${json['qa_pending_count'] ?? 0}') ?? 0,

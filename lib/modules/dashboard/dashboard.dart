@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/utils/operative_navigation.dart';
 
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -210,9 +211,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                               Icon(
                                 IconlyLight.danger,
                                 size: 40,
-                                color: isDark
-                                    ? Colors.white70
-                                    : Colors.black54,
+                                color: isDark ? Colors.white70 : Colors.black54,
                               ),
                               const SizedBox(height: 12),
                               Text(
@@ -1220,37 +1219,42 @@ class _AttendanceEmployee extends StatelessWidget {
     final fallbackInitial = person.name.trim().isEmpty
         ? '?'
         : person.name.trim().substring(0, 1).toUpperCase();
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CircleAvatar(
-          radius: 17,
-          backgroundColor: _avatarColor(person.avatarColor),
-          child: Text(
-            person.initials.isEmpty ? fallbackInitial : person.initials,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-              fontSize: 12,
+    // Tapping the operative opens their Clock-In report.
+    return InkWell(
+      onTap: () => openOperativeClockInReport(context, person.id),
+      borderRadius: BorderRadius.circular(8),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CircleAvatar(
+            radius: 17,
+            backgroundColor: _avatarColor(person.avatarColor),
+            child: Text(
+              person.initials.isEmpty ? fallbackInitial : person.initials,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              person.name,
-              style: TextStyle(color: textColor, fontWeight: FontWeight.w600),
-            ),
-            Text(
-              person.roleLabel,
-              style: TextStyle(color: muted, fontSize: 12),
-            ),
-          ],
-        ),
-      ],
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                person.name,
+                style: TextStyle(color: textColor, fontWeight: FontWeight.w600),
+              ),
+              Text(
+                person.roleLabel,
+                style: TextStyle(color: muted, fontSize: 12),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
