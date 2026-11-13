@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/share_helper.dart';
 import '../../core/utils/operative_navigation.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/services/download_manager.dart';
@@ -50,6 +51,22 @@ class _JobSheetScreenState extends State<JobSheetScreen> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  String _jobSheetPdfUrl(JobSheet sheet) {
+    final reportMode = widget.dailyReportsMode ? '&daily_reports=true' : '';
+    final selectedId = '${sheet.source}_${sheet.id}';
+    return '${ApiEndpoints.baseUrl}/job-sheets/?ids=${Uri.encodeComponent(selectedId)}&export=pdf$reportMode';
+  }
+
+  Future<void> _shareJobSheetPdf(BuildContext context, JobSheet sheet) {
+    return shareRemoteFile(
+      context,
+      url: _jobSheetPdfUrl(sheet),
+      fileName: 'job_sheet_${sheet.sheetNo}.pdf',
+      mimeType: 'application/pdf',
+      text: '${sheet.form} - ${sheet.projectName} (Sheet ${sheet.sheetNo})',
+    );
   }
 
   Future<void> _downloadJobSheetPdf(JobSheet sheet) async {
@@ -1725,6 +1742,22 @@ class _JobSheetScreenState extends State<JobSheetScreen> {
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
+                                                  // Share Action (phone share sheet)
+                                                  Builder(
+                                                    builder: (shareContext) => IconButton(
+                                                      tooltip: 'Share PDF',
+                                                      icon: const Icon(
+                                                        Icons.share_outlined,
+                                                        size: 20,
+                                                      ),
+                                                      onPressed: () =>
+                                                          _shareJobSheetPdf(
+                                                            shareContext,
+                                                            sheet,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 4),
                                                   // PDF Action Button
                                                   InkWell(
                                                     borderRadius:

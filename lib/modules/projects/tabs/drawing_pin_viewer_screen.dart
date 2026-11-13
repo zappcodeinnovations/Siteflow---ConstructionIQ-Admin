@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../../core/utils/share_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 import '../../../core/network/api_client.dart';
@@ -255,6 +256,30 @@ class _DrawingPinViewerScreenState extends State<DrawingPinViewerScreen> {
               const SizedBox(height: 4),
               Text("Assigned to: ${pin['assigned_to_name']}"),
             ],
+            const SizedBox(height: 12),
+            Builder(
+              builder: (shareContext) => OutlinedButton.icon(
+                icon: const Icon(Icons.share_outlined, size: 18),
+                label: const Text('Share Pin'),
+                onPressed: () {
+                  final title = pin['title']?.toString() ??
+                      pin['label']?.toString() ??
+                      'Pin ${pin['display_number'] ?? pin['id'] ?? ''}';
+                  final lines = <String>[
+                    'Pin: $title',
+                    if ((pin['reference_no'] ?? '').toString().isNotEmpty) 'Ref: ${pin['reference_no']}',
+                    'Status: ${pin['status_label'] ?? status.replaceAll('_', ' ')}',
+                    'Location: ${widget.blockName} - ${widget.levelName}'
+                        '${(pin['zone_name'] ?? '').toString().isNotEmpty ? ' - ${pin['zone_name']}' : ''}',
+                    if ((pin['drawing_name'] ?? '').toString().isNotEmpty) 'Drawing: ${pin['drawing_name']}',
+                    if ((pin['specification_label'] ?? '').toString().isNotEmpty) 'Specification: ${pin['specification_label']}',
+                    if ((pin['assigned_to_name'] ?? '').toString().isNotEmpty) 'Assigned to: ${pin['assigned_to_name']}',
+                    if ((pin['qr_code'] ?? '').toString().isNotEmpty) 'QR: ${pin['qr_code']}',
+                  ];
+                  shareText(shareContext, lines.join('\n'), subject: title);
+                },
+              ),
+            ),
             const SizedBox(height: 16),
             const Text("Update Status:", style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
             const SizedBox(height: 8),

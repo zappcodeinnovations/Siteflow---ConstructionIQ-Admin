@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../core/utils/share_helper.dart';
 
 import 'package:flutter/material.dart';
 import '../../models/job_sheet_model.dart';
@@ -862,6 +863,23 @@ class _JobSheetDetailsScreenState extends State<JobSheetDetailsScreen> {
             fontWeight: FontWeight.bold,
           ),
         ),
+        actions: [
+          Builder(
+            builder: (shareContext) => IconButton(
+              tooltip: 'Share PDF',
+              icon: const Icon(Icons.share_outlined),
+              onPressed: () => shareRemoteFile(
+                shareContext,
+                url:
+                    '${ApiEndpoints.baseUrl}/job-sheets/?ids=${Uri.encodeComponent('${jobSheet.source}_${jobSheet.id}')}&export=pdf',
+                fileName: 'job_sheet_${jobSheet.sheetNo}.pdf',
+                mimeType: 'application/pdf',
+                text:
+                    '${jobSheet.form} - ${jobSheet.projectName} (Sheet ${jobSheet.sheetNo})',
+              ),
+            ),
+          ),
+        ],
       ),
       body: Stack(
         children: [

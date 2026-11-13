@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/share_helper.dart';
 import 'package:iconly/iconly.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/project_issue_models.dart';
@@ -113,6 +114,61 @@ class _IncidentsTabState extends State<IncidentsTab> {
               if (incident.description.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(incident.description),
+              ],
+              if (incident.photoUrls.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  "Photos (${incident.photoUrls.length}) - tap to share",
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: incident.photoUrls
+                      .map(
+                        (url) => Builder(
+                          builder: (photoContext) => InkWell(
+                            onTap: () => shareRemoteFile(
+                              photoContext,
+                              url: url,
+                              fileName: fileNameFromUrl(url),
+                              mimeType: 'image/jpeg',
+                              text: '${incident.referenceNo} - ${incident.title}',
+                            ),
+                            child: Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.network(
+                                    url,
+                                    width: 84,
+                                    height: 84,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Container(
+                                      width: 84,
+                                      height: 84,
+                                      color: Colors.grey.shade200,
+                                      child: const Icon(Icons.broken_image_outlined),
+                                    ),
+                                  ),
+                                ),
+                                const Positioned(
+                                  right: 4,
+                                  bottom: 4,
+                                  child: CircleAvatar(
+                                    radius: 11,
+                                    backgroundColor: Colors.black54,
+                                    child: Icon(Icons.share, size: 12, color: Colors.white),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
               ],
             ],
           ),
