@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../../core/utils/operative_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 import 'package:intl/intl.dart';
@@ -692,6 +693,19 @@ class _TasksTabState extends State<TasksTab> {
           ),
         ),
         actions: [
+          if (int.tryParse('${map['id'] ?? ''}') != null)
+            TextButton.icon(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                openTaskJobSheets(
+                  context,
+                  int.tryParse('${map['id']}'),
+                  title: 'Job Sheets · Task #${map['task_no'] ?? map['id']}',
+                );
+              },
+              icon: const Icon(Icons.description_outlined, size: 18),
+              label: const Text("View Job Sheets"),
+            ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text("Close"),

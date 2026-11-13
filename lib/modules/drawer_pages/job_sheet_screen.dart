@@ -20,12 +20,15 @@ class JobSheetScreen extends StatefulWidget {
   // has been picked there. Left null, the screen shows all projects as
   // before and the user filters manually.
   final int? initialProjectId;
+  // Opened from a task: only that task's job sheets.
+  final int? initialJobId;
 
   const JobSheetScreen({
     super.key,
     this.title = "Job Sheets",
     this.dailyReportsMode = false,
     this.initialProjectId,
+    this.initialJobId,
   });
 
   @override
@@ -39,6 +42,7 @@ class _JobSheetScreenState extends State<JobSheetScreen> {
   void initState() {
     super.initState();
     _controller.dailyReportsMode = widget.dailyReportsMode;
+    _controller.jobId = widget.initialJobId;
     _controller.fetchJobSheets(projectId: widget.initialProjectId?.toString());
   }
 

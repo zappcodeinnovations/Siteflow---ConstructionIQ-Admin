@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/utils/operative_navigation.dart';
 
 import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
@@ -579,6 +580,23 @@ class _TasksScreenState extends State<TasksScreen> {
                   _formatScheduledDate(task.scheduledDate),
                 ),
                 detailRow('Job sheets', '${task.sheetCount}'),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      openTaskJobSheets(
+                        context,
+                        task.id,
+                        title:
+                            'Job Sheets · ${task.taskDisplayNo.isNotEmpty ? task.taskDisplayNo : task.taskNo}',
+                      );
+                    },
+                    icon: const Icon(Icons.description_outlined, size: 18),
+                    label: Text('View Job Sheets (${task.sheetCount})'),
+                  ),
+                ),
               ],
             ),
           ),

@@ -102,12 +102,16 @@ class JobSheetController extends ChangeNotifier {
   // separate /daily-reports/ URL which reuses the same job_sheets_list view.
   bool dailyReportsMode = false;
 
+  /// When set, only this task's job sheets are listed (opened from a task).
+  int? jobId;
+
   Future<String> _buildUrl({required int page, String? projectId}) async {
     String url = '${ApiEndpoints.baseUrl}/job-sheets/';
     final queryParams = <String>['page=$page', 'page_size=$_pageSize'];
 
     final tz = await DateHelper.getDeviceTimezone();
     if (tz.isNotEmpty) queryParams.add('tz=${Uri.encodeComponent(tz)}');
+    if (jobId != null) queryParams.add('job=$jobId');
     if (projectId != null && projectId.isNotEmpty) {
       queryParams.add('project=$projectId');
     } else if (_selectedProject != null && _selectedProject!.isNotEmpty) {
