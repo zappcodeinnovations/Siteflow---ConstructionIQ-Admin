@@ -12,6 +12,7 @@ import 'core/services/app_update_service.dart';
 import 'core/widgets/app_update_overlay.dart';
 import 'core/services/fcm_service.dart';
 import 'core/widgets/global_keyboard_dismiss.dart';
+import 'core/widgets/system_nav_safe_area.dart';
 import 'core/widgets/connection_banner.dart';
 
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -102,7 +103,13 @@ class MyApp extends StatelessWidget {
           builder: (context, child) => GlobalKeyboardDismiss(
             child: Stack(
               children: [
-                if (child != null) child,
+                // Nothing is drawn under the phone's navigation buttons.
+                if (child != null)
+                  SystemNavSafeArea(
+                    color: Theme.of(context).bottomSheetTheme.backgroundColor ??
+                        Theme.of(context).colorScheme.surface,
+                    child: child,
+                  ),
                 DownloadProgressOverlay(
                   onViewDownloads: () =>
                       navigatorKey.currentState?.pushNamed('/downloads'),
