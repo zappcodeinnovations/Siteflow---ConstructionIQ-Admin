@@ -1246,3 +1246,10 @@ Also added `FocusScope.of(context).unfocus()` before every `Navigator.pop` in bo
 The same Android 15 edge-to-edge problem as the Operative app (user screenshot from the operative app: sheet content behind the back / home buttons).
 - New `lib/core/widgets/system_nav_safe_area.dart` (`SystemNavSafeArea`), used in `MaterialApp.builder` (`main.dart`) around the navigator. The download / update / connection overlays stay outside it. It shrinks the app by the bottom system inset and paints that strip in the theme's bottom-sheet / surface colour, so it follows dark mode. Nav icons are dark or light to suit the strip.
 - `flutter analyze` on the touched files: no issues. Covered by the Operative app's widget test of the same widget. Not run on a phone.
+
+## 2026-11-14: Form Type filter on Job Sheets
+
+Backend: forms now have a type (Job Sheet, Daily Report, Inspection, Checklist, Permit, Other) and `/api/job-sheets/` takes `form_type` (key or label), with the labels in `filter_options.form_types`.
+- `job_sheet_controller.dart`: `selectedFormType` is sent as `form_type`, counts in `hasActiveFilters`, and is cleared by `clearFilters`. `setFilter` has a `formType` argument.
+- `job_sheet_screen.dart`: a "Form Type" entry in Add filter (hidden on Daily Reports, like Form), with the active chip and its remove button. The options come from the API's `filter_options.form_types`.
+- `flutter analyze` on both files: only the 3 notices that were already there. Not run on a phone.

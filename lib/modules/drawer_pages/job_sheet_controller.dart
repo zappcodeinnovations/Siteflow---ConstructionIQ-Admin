@@ -88,13 +88,18 @@ class JobSheetController extends ChangeNotifier {
   String? _selectedForm;
   String? get selectedForm => _selectedForm;
 
+  // Form type (Job Sheet, Daily Report, Inspection...), sent as `form_type`.
+  String? _selectedFormType;
+  String? get selectedFormType => _selectedFormType;
+
   bool get hasActiveFilters =>
       (_selectedStatus != 'Status: All' && _selectedStatus != 'All' && _selectedStatus.isNotEmpty) ||
       (_selectedProject?.isNotEmpty ?? false) ||
       (_selectedSheetNo?.isNotEmpty ?? false) ||
       (_selectedClient?.isNotEmpty ?? false) ||
       (_selectedOperative?.isNotEmpty ?? false) ||
-      (_selectedForm?.isNotEmpty ?? false);
+      (_selectedForm?.isNotEmpty ?? false) ||
+      (_selectedFormType?.isNotEmpty ?? false);
 
   // When true, this controller serves the "Daily Reports" screen instead of
   // "Job Sheets": Daily Diary submissions are included (the default list
@@ -121,6 +126,7 @@ class JobSheetController extends ChangeNotifier {
     final statusVal = _formatStatusForApi(_selectedStatus);
     queryParams.add('status=${Uri.encodeComponent(statusVal)}');
     if (_selectedSheetNo?.isNotEmpty == true) queryParams.add('sheet_no=${Uri.encodeComponent(_selectedSheetNo!)}');
+    if (_selectedFormType?.isNotEmpty == true) queryParams.add('form_type=${Uri.encodeComponent(_selectedFormType!)}');
     if (_selectedClient?.isNotEmpty == true) queryParams.add('client=${Uri.encodeComponent(_selectedClient!)}');
     if (_selectedOperative?.isNotEmpty == true) queryParams.add('operative=${Uri.encodeComponent(_selectedOperative!)}');
     if (dailyReportsMode) {
@@ -271,12 +277,14 @@ class JobSheetController extends ChangeNotifier {
     String? client,
     String? operative,
     String? form,
+    String? formType,
   }) {
     _selectedProject = project;
     _selectedSheetNo = sheetNo;
     _selectedClient = client;
     _selectedOperative = operative;
     _selectedForm = form;
+    _selectedFormType = formType;
     fetchJobSheets(keepPreviousData: true);
   }
 
@@ -287,6 +295,7 @@ class JobSheetController extends ChangeNotifier {
     _selectedClient = null;
     _selectedOperative = null;
     _selectedForm = null;
+    _selectedFormType = null;
 
     if (_cachedUnfilteredJobSheets.isNotEmpty) {
       // Instantly restore cached unfiltered items with 0ms latency

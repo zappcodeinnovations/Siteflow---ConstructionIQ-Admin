@@ -658,6 +658,7 @@ class _JobSheetScreenState extends State<JobSheetScreen> {
     if (key == 'operatives') currentVal = _controller.selectedOperative;
     if (key == 'forms') currentVal = _controller.selectedForm;
     if (key == 'sheet_nos') currentVal = _controller.selectedSheetNo;
+    if (key == 'form_types') currentVal = _controller.selectedFormType;
 
     _showSearchableFilterSelector(
       title: title,
@@ -673,6 +674,9 @@ class _JobSheetScreenState extends State<JobSheetScreen> {
               : _controller.selectedOperative,
           form: key == 'forms' ? newVal : _controller.selectedForm,
           sheetNo: key == 'sheet_nos' ? newVal : _controller.selectedSheetNo,
+          formType: key == 'form_types'
+              ? newVal
+              : _controller.selectedFormType,
         );
       },
     );
@@ -713,6 +717,13 @@ class _JobSheetScreenState extends State<JobSheetScreen> {
         'icon': Icons.tag,
         'hint': 'Find sheet',
       },
+      if (!widget.dailyReportsMode)
+        {
+          'key': 'form_types',
+          'title': 'Form Type',
+          'icon': Icons.category_outlined,
+          'hint': 'Find form type',
+        },
     ];
 
     showModalBottomSheet(
@@ -773,6 +784,9 @@ class _JobSheetScreenState extends State<JobSheetScreen> {
                 if (key == 'forms') currentVal = _controller.selectedForm;
                 if (key == 'sheet_nos')
                   currentVal = _controller.selectedSheetNo;
+                if (key == 'form_types') {
+                  currentVal = _controller.selectedFormType;
+                }
 
                 final hasValue = currentVal != null && currentVal.isNotEmpty;
 
@@ -911,6 +925,9 @@ class _JobSheetScreenState extends State<JobSheetScreen> {
                           sheetNo: key == 'sheet_nos'
                               ? null
                               : _controller.selectedSheetNo,
+                          formType: key == 'form_types'
+                              ? null
+                              : _controller.selectedFormType,
                         );
                       },
                       child: Padding(
@@ -951,6 +968,14 @@ class _JobSheetScreenState extends State<JobSheetScreen> {
           "sheet_nos",
           "Find sheet",
         );
+        if (!widget.dailyReportsMode) {
+          addTag(
+            "Form Type",
+            _controller.selectedFormType,
+            "form_types",
+            "Find form type",
+          );
+        }
 
         if (chips.isEmpty) {
           return const SizedBox.shrink();
