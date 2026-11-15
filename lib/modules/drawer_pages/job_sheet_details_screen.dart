@@ -284,6 +284,59 @@ class _JobSheetDetailsScreenState extends State<JobSheetDetailsScreen> {
     );
   }
 
+  /// Everything the operative filled in on the form (labour, materials,
+  /// description of work ...), so the details screen is not just the basics.
+  Widget _buildSubmittedDetailsSection(bool isDark) {
+    const hidden = {
+      'specification',
+      'work_type',
+      'work_started_at',
+      'work_finished_at',
+      'labour_hours',
+      'total_break_taken',
+      'break_time',
+      'break_duration',
+      'materials_used',
+      'materials',
+    };
+    final rows = <MapEntry<String, String>>[];
+    jobSheet.rawFields.forEach((key, value) {
+      final lower = key.toLowerCase();
+      if (hidden.contains(lower) ||
+          lower.startsWith('_') ||
+          lower.contains('signature') ||
+          lower.contains('photo') ||
+          lower.contains('image') ||
+          lower.startsWith('weekly_') ||
+          lower == 'auto_filled') {
+        return;
+      }
+      if (value == null || value is Map || value is List) return;
+      final text = value.toString().trim();
+      if (text.isEmpty || text.startsWith('data:image')) return;
+      rows.add(MapEntry(key, text));
+    });
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Column(
+      children: [
+        const SizedBox(height: 24),
+        _buildSectionCard(
+          title: 'Submitted Details',
+          isDark: isDark,
+          children: rows
+              .map(
+                (row) => _buildDetailRow(
+                  _traceabilityLabel(row.key),
+                  row.value,
+                  isDark,
+                ),
+              )
+              .toList(),
+        ),
+      ],
+    );
+  }
+
   Widget _buildMaterialsDetail(bool isDark) {
     final lines = _materialsDisplay().split('\n');
     return Padding(
@@ -1122,6 +1175,7 @@ class _JobSheetDetailsScreenState extends State<JobSheetDetailsScreen> {
                             ),
                             _buildReviewSection(isDark),
                             _buildTraceabilitySection(isDark),
+                            _buildSubmittedDetailsSection(isDark),
                           ],
                         ),
                       ),
@@ -1282,6 +1336,7 @@ class _JobSheetDetailsScreenState extends State<JobSheetDetailsScreen> {
                       ),
                       _buildReviewSection(isDark),
                       _buildTraceabilitySection(isDark),
+                      _buildSubmittedDetailsSection(isDark),
                     ],
                   ),
               ],

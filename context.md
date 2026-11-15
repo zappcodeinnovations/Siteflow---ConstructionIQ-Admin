@@ -1267,3 +1267,8 @@ Backend: forms now have a type (Job Sheet, Daily Report, Inspection, Checklist, 
 - Pin and escalation still open the Drawings tab / compliance dashboard (no pin selection or escalation detail screen exists yet).
 - Also committed: FcmService pending-notification queue, notification list changes and login handling (earlier uncommitted work in the same files).
 - `flutter analyze`: no errors (only older info lints). Not run on a phone.
+
+## 2026-11-15: Job sheet details show what the operative filled in
+- `job_sheet_details_screen.dart`: new "Submitted Details" card (after Traceability) lists the form values the operative entered (`raw_fields`), skipping empty values, files / signatures / photos and internal keys. Before, only core info, financials, QA and traceability showed.
+- The "View Form" web view was blank because the backend passed the wrong values to the form renderer (fixed in the backend, see Euroside_Project/context.md).
+- `flutter analyze` on the screen: no issues. Not run on a phone.
