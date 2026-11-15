@@ -1253,3 +1253,10 @@ Backend: forms now have a type (Job Sheet, Daily Report, Inspection, Checklist, 
 - `job_sheet_controller.dart`: `selectedFormType` is sent as `form_type`, counts in `hasActiveFilters`, and is cleared by `clearFilters`. `setFilter` has a `formType` argument.
 - `job_sheet_screen.dart`: a "Form Type" entry in Add filter (hidden on Daily Reports, like Form), with the active chip and its remove button. The options come from the API's `filter_options.form_types`.
 - `flutter analyze` on both files: only the 3 notices that were already there. Not run on a phone.
+
+## 2026-11-15: Notification tap opens the exact job sheet
+
+- `lib/main.dart`: a notification whose `route_name` is `job_sheet_detail` or `form_submission_detail` fetches `/job-sheets/<source>/<record_id>/` (server checks project access and permission again) and opens `JobSheetDetailsScreen` for that sheet. A 403 shows "You don't have access to this job sheet.", a 404 shows "This job sheet is no longer available." and nothing else is shown; any other failure falls back to the old list screen.
+- The same notification opened twice within 3 seconds (foreground banner "Open" plus system tap) is handled once.
+- Other modules (snag, inspection, pin, leave, escalation, task) still open their module screen or project tab; their detail screens need identifiers the app does not have a screen for yet.
+- `flutter analyze lib/main.dart`: no issues. Not run on a phone.
