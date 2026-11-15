@@ -1260,3 +1260,10 @@ Backend: forms now have a type (Job Sheet, Daily Report, Inspection, Checklist, 
 - The same notification opened twice within 3 seconds (foreground banner "Open" plus system tap) is handled once.
 - Other modules (snag, inspection, pin, leave, escalation, task) still open their module screen or project tab; their detail screens need identifiers the app does not have a screen for yet.
 - `flutter analyze lib/main.dart`: no issues. Not run on a phone.
+
+## 2026-11-15: Exact-record deep links for snag, inspection and leave
+- `SnagsTab(focusSnagId)` and `InspectionsTab(focusInspectionId)` open that record's detail dialog after the list loads; if it is gone a "no longer available" message shows. `ProjectDetailsScreen(focusRecordId)` passes the id only to the tab named by `initialTab`.
+- `AbsenceManagementScreen(focusAbsenceId)` opens that leave request's detail sheet; `main.dart` opens it behind `PermissionGate('absence_management')` for the `leave` module.
+- Pin and escalation still open the Drawings tab / compliance dashboard (no pin selection or escalation detail screen exists yet).
+- Also committed: FcmService pending-notification queue, notification list changes and login handling (earlier uncommitted work in the same files).
+- `flutter analyze`: no errors (only older info lints). Not run on a phone.

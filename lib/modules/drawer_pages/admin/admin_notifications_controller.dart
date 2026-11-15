@@ -35,6 +35,16 @@ class AdminNotificationsController extends ChangeNotifier {
   int _asInt(dynamic value, int fallback) =>
       value is int ? value : int.tryParse('${value ?? ''}') ?? fallback;
 
+  Future<dynamic> _fetchEventNotifications(int limit) async {
+    try {
+      return await ApiClient.get(
+        '${ApiEndpoints.baseUrl}/admin/event-notifications/?limit=$limit',
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Loads the first page. The Notifications screen pages in more with
   /// [loadMore] as the user scrolls (the API returns at most 100 per page,
   /// so asking for "everything" silently dropped older notifications); the
@@ -57,13 +67,35 @@ class AdminNotificationsController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final response = await ApiClient.get(_pageUrl(1));
-      final decodedData = jsonDecode(response.body);
+      final responses = await Future.wait([
+        ApiClient.get(_pageUrl(1)),
+        _fetchEventNotifications(pageSize),
+      ]);
+      final decodedData = jsonDecode(responses[0].body);
+      final eventData = responses[1] == null
+          ? <String, dynamic>{}
+          : jsonDecode(responses[1].body);
       if (requestVersion != _requestVersion) return;
 
       if (decodedData['status'] == true && decodedData['data'] != null) {
         final res = AdminNotificationResponse.fromJson(decodedData);
-        _notifications = res.data;
+        final eventItems = eventData['success'] == true
+            ? ((eventData['results'] as List? ?? const [])
+                  .whereType<Map<String, dynamic>>()
+                  .map(AdminNotification.fromJson)
+                  .where(
+                    (item) =>
+                        _activeSearch.isEmpty ||
+                        item.headline.toLowerCase().contains(
+                          _activeSearch.toLowerCase(),
+                        ) ||
+                        item.notificationText.toLowerCase().contains(
+                          _activeSearch.toLowerCase(),
+                        ),
+                  )
+                  .toList())
+            : <AdminNotification>[];
+        _notifications = [...eventItems, ...res.data];
         _currentPage = _asInt(decodedData['page'], 1);
         _totalPages = _asInt(decodedData['total_pages'], 1);
       } else {
@@ -79,6 +111,18 @@ class AdminNotificationsController extends ChangeNotifier {
         _isLoading = false;
         notifyListeners();
       }
+    }
+  }
+
+  Future<void> markEventRead(AdminNotification notification) async {
+    if (!notification.isEvent || notification.isRead) return;
+    try {
+      await ApiClient.patch(
+        '${ApiEndpoints.baseUrl}/notifications/${notification.id}/read/',
+        body: const {},
+      );
+    } catch (_) {
+      // Navigation remains available even if the read receipt cannot sync.
     }
   }
 

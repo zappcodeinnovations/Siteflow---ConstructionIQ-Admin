@@ -19,6 +19,7 @@ import 'package:euroside_admin/modules/drawer_pages/compliance_dashboard_screen.
 import 'package:euroside_admin/modules/drawer_pages/downloads_screen.dart';
 import 'package:euroside_admin/modules/home/nav_bar.dart';
 import 'package:euroside_admin/modules/profile/profile_screen.dart';
+import 'package:euroside_admin/modules/tasks/task_screen.dart';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 
@@ -59,6 +60,8 @@ class AppRoutes {
     '/forgot_password': (context) => const ForgotPasswordScreen(),
     '/register': (context) => const RegistrationScreen(),
     '/home': (context) => const BottomNavScreen(),
+    '/tasks': (context) =>
+        const PermissionGate(menuKey: 'tasks', child: TasksScreen()),
     '/profile': (context) => const ProfileScreen(),
     '/downloads': (context) => const DownloadsScreen(),
     '/jobSheet': (context) =>

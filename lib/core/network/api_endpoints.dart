@@ -5,6 +5,7 @@ class ApiEndpoints {
   static const String login = '/admin/login/';
   static const String refresh =
       '/admin/token/refresh/'; // Please verify if this matches your backend
+  static const String pushToken = '/push-token/';
 
   // Dashboard
   static const String dashboard = '/admin/dashboard/';
@@ -42,8 +43,8 @@ class ApiEndpoints {
       '/projects/$projectId/hse-documents/';
   static String projectRams(int projectId, {int? documentId}) =>
       documentId == null
-          ? '/projects/$projectId/rams/'
-          : '/projects/$projectId/rams/$documentId/';
+      ? '/projects/$projectId/rams/'
+      : '/projects/$projectId/rams/$documentId/';
   static const String methodStatementTemplates = '/method-statement-templates/';
   static String methodStatementTemplateDetail(int templateId) =>
       '/method-statement-templates/$templateId/';

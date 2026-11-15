@@ -21,6 +21,7 @@ import 'modules/projects/project_controller.dart';
 import 'modules/projects/project_details_screen.dart';
 import 'models/job_sheet_model.dart';
 import 'modules/drawer_pages/job_sheet_details_screen.dart';
+import 'modules/drawer_pages/absence_management_screen.dart';
 
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
@@ -114,6 +115,23 @@ Future<void> _handleNotificationNavigation(Map<String, dynamic> data) async {
     if (await _openSheetFromNotification(routeName, recordId)) return;
   }
 
+  // Leave: open that exact request (the server list is already limited to
+  // what this user may see, so an unavailable one just shows a message).
+  if (module == 'leave' && recordId.isNotEmpty) {
+    final absenceId = int.tryParse(recordId);
+    if (absenceId != null) {
+      navigator.push(
+        MaterialPageRoute(
+          builder: (_) => PermissionGate(
+            menuKey: 'absence_management',
+            child: AbsenceManagementScreen(focusAbsenceId: absenceId),
+          ),
+        ),
+      );
+      return;
+    }
+  }
+
   final projectTab = switch (module) {
     'snag' => 'Snags',
     'inspection' => 'Inspections',
@@ -126,8 +144,11 @@ Future<void> _handleNotificationNavigation(Map<String, dynamic> data) async {
     if (project != null && navigatorKey.currentState != null) {
       navigatorKey.currentState!.push(
         MaterialPageRoute(
-          builder: (_) =>
-              ProjectDetailsScreen(project: project, initialTab: projectTab),
+          builder: (_) => ProjectDetailsScreen(
+            project: project,
+            initialTab: projectTab,
+            focusRecordId: int.tryParse(recordId),
+          ),
         ),
       );
       return;

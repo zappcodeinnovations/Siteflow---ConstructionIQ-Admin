@@ -19,6 +19,12 @@ class AdminNotification {
   final String updatedByName;
   final String createdAt;
   final String updatedAt;
+  final bool isEvent;
+  final bool isRead;
+  final String module;
+  final String routeName;
+  final int? recordId;
+  final int? projectId;
 
   AdminNotification({
     required this.id,
@@ -39,10 +45,19 @@ class AdminNotification {
     required this.updatedByName,
     required this.createdAt,
     required this.updatedAt,
+    this.isEvent = false,
+    this.isRead = true,
+    this.module = '',
+    this.routeName = '',
+    this.recordId,
+    this.projectId,
   });
 
   factory AdminNotification.fromJson(Map<String, dynamic> json) {
     var opIds = json['operator_ids'] as List? ?? [];
+    final isEvent = (json['module'] ?? '').toString().isNotEmpty;
+    int? optionalInt(dynamic value) =>
+        value is int ? value : int.tryParse((value ?? '').toString());
     return AdminNotification(
       id: json['id'] ?? 0,
       headline: json['headline'] ?? '',
@@ -62,6 +77,12 @@ class AdminNotification {
       updatedByName: json['updated_by_name'] ?? '',
       createdAt: json['created_at'] ?? '',
       updatedAt: json['updated_at'] ?? '',
+      isEvent: isEvent,
+      isRead: json['is_read'] ?? !isEvent,
+      module: (json['module'] ?? '').toString(),
+      routeName: (json['route_name'] ?? '').toString(),
+      recordId: optionalInt(json['record_id'] ?? json['reference_id']),
+      projectId: optionalInt(json['project_id']),
     );
   }
 

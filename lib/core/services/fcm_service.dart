@@ -5,18 +5,71 @@ import '../utils/app_logger.dart';
 
 class FcmService {
   static final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+  static void Function(Map<String, dynamic>)? _onNotificationTap;
+  static void Function(RemoteMessage)? _onForegroundMessage;
+  static Map<String, dynamic>? _pendingNotification;
+  static bool _listenersRegistered = false;
 
   /// Main entry point to initialize notifications based on platform
-  static Future<void> initialize() async {
+  static Future<void> initialize({
+    void Function(Map<String, dynamic>)? onNotificationTap,
+    void Function(RemoteMessage)? onForegroundMessage,
+  }) async {
     try {
+      _onNotificationTap = onNotificationTap;
+      _onForegroundMessage = onForegroundMessage;
       if (Platform.isIOS) {
         await _initIos();
       } else if (Platform.isAndroid) {
         await _initAndroid();
       }
+      _registerMessageListeners();
+      final initialMessage = await _messaging.getInitialMessage();
+      if (initialMessage != null) {
+        _pendingNotification = Map<String, dynamic>.from(initialMessage.data);
+      }
     } catch (e, stack) {
       AppLogger.e("FCM Init failed", error: e, stackTrace: stack, tag: "FCM");
     }
+  }
+
+  static void _registerMessageListeners() {
+    if (_listenersRegistered) return;
+    _listenersRegistered = true;
+
+    FirebaseMessaging.onMessage.listen((message) {
+      AppLogger.i('Foreground notification: ${message.messageId}', tag: 'FCM');
+      _onForegroundMessage?.call(message);
+    });
+
+    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      _dispatchOrQueue(Map<String, dynamic>.from(message.data));
+    });
+  }
+
+  static void _dispatchOrQueue(Map<String, dynamic> data) {
+    if (data.isEmpty) return;
+    final handler = _onNotificationTap;
+    if (handler == null) {
+      _pendingNotification = data;
+      return;
+    }
+    handler(data);
+  }
+
+  /// Called after app startup/login so a notification used to launch the app
+  /// is opened only when a Navigator and authenticated home flow are ready.
+  static void processPendingNotification() {
+    final pending = _pendingNotification;
+    if (pending == null || pending.isEmpty || _onNotificationTap == null) {
+      return;
+    }
+    _pendingNotification = null;
+    _onNotificationTap!(pending);
+  }
+
+  static void openNotification(Map<String, dynamic> data) {
+    _dispatchOrQueue(data);
   }
 
   /// Unified getter that delegates to platform-specific token fetchers
@@ -29,7 +82,12 @@ class FcmService {
       }
       return await _messaging.getToken();
     } catch (e, stack) {
-      AppLogger.e("Error getting device token", error: e, stackTrace: stack, tag: "FCM");
+      AppLogger.e(
+        "Error getting device token",
+        error: e,
+        stackTrace: stack,
+        tag: "FCM",
+      );
       return null;
     }
   }
@@ -61,7 +119,12 @@ class FcmService {
       }
       return token;
     } catch (e, stack) {
-      AppLogger.e("Failed to get Android FCM Token", error: e, stackTrace: stack, tag: "FCM");
+      AppLogger.e(
+        "Failed to get Android FCM Token",
+        error: e,
+        stackTrace: stack,
+        tag: "FCM",
+      );
       return null;
     }
   }
@@ -141,4 +204,3 @@ class FcmService {
     });
   }
 }
-

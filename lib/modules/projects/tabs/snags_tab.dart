@@ -14,7 +14,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 
 class SnagsTab extends StatefulWidget {
   final int projectId;
-  const SnagsTab({super.key, required this.projectId});
+
+  /// A snag to open straight away (from a notification tap).
+  final int? focusSnagId;
+  const SnagsTab({super.key, required this.projectId, this.focusSnagId});
 
   @override
   State<SnagsTab> createState() => _SnagsTabState();
@@ -37,7 +40,21 @@ class _SnagsTabState extends State<SnagsTab> {
   @override
   void initState() {
     super.initState();
-    _controller.fetchSnags();
+    _controller.fetchSnags().then((_) {
+      final focusId = widget.focusSnagId;
+      if (focusId == null || !mounted) return;
+      final matches = _controller.snags.where((snag) => snag.id == focusId);
+      if (matches.isNotEmpty) {
+        _showSnagDetails(matches.first);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('This snag is no longer available.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    });
   }
 
   @override
@@ -604,22 +621,37 @@ class _RaiseSnagSheetState extends State<_RaiseSnagSheet> {
   Future<void> _fetchProjectMembers() async {
     setState(() => _loadingProjectMembers = true);
     try {
-      final response = await ApiClient.get('${ApiEndpoints.baseUrl}/projects/${widget.controller.projectId}/teammates/');
+      final response = await ApiClient.get(
+        '${ApiEndpoints.baseUrl}/projects/${widget.controller.projectId}/teammates/?role=operative',
+      );
       final decoded = jsonDecode(response.body);
       final data = decoded is Map ? decoded['data'] : null;
       final teammates = data is Map && data['teammates'] is List ? data['teammates'] as List : const [];
       if (!mounted) return;
+
+      final seenIds = <int>{};
+      final operatives = <AdminMember>[];
+      for (final member in teammates.whereType<Map>()) {
+        final map = member.cast<String, dynamic>();
+        final role = (map['effective_role'] ?? map['role'] ?? '').toString().toLowerCase().trim();
+        // Snags are field defects assigned strictly to Operatives
+        if (role == 'operative' || role == 'worker') {
+          final id = map['id'] is int ? map['id'] as int : int.tryParse('${map['id']}') ?? 0;
+          if (id > 0 && seenIds.add(id)) {
+            operatives.add(AdminMember.fromJson({
+              ...map,
+              'id': id,
+              'role': role,
+              'role_display_name': (map['role_display_name'] ?? map['effective_role'] ?? 'Operative').toString(),
+              'team_name': '-',
+              'created_at': '',
+            }));
+          }
+        }
+      }
+
       setState(() {
-        _projectMembers = teammates.whereType<Map>().map((member) {
-          final map = member.cast<String, dynamic>();
-          return AdminMember.fromJson({
-            ...map,
-            'role': map['effective_role'] ?? '',
-            'role_display_name': map['effective_role'] ?? '',
-            'team_name': '-',
-            'created_at': '',
-          });
-        }).toList();
+        _projectMembers = operatives;
       });
     } catch (_) {
       // Keep the picker limited to Unassigned until the project roster loads.
@@ -883,7 +915,7 @@ class _RaiseSnagSheetState extends State<_RaiseSnagSheet> {
                                     ),
                                     style: TextStyle(color: textColor, fontSize: 13),
                                     isExpanded: true,
-                                    hint: Text(_loadingProjectMembers ? "Loading project members..." : "Unassigned", style: TextStyle(color: textSecondary, fontSize: 13)),
+                                    hint: Text(_loadingProjectMembers ? "Loading operatives..." : "Unassigned", style: TextStyle(color: textSecondary, fontSize: 13)),
                                     items: [
                                       const DropdownMenuItem<AdminMember?>(
                                         value: null,

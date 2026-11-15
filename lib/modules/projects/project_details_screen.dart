@@ -25,8 +25,17 @@ import '../../core/services/auth_service.dart';
 
 class ProjectDetailsScreen extends StatefulWidget {
   final Project project;
+  final String? initialTab;
 
-  const ProjectDetailsScreen({super.key, required this.project});
+  /// The snag / inspection id to open inside [initialTab] (notification tap).
+  final int? focusRecordId;
+
+  const ProjectDetailsScreen({
+    super.key,
+    required this.project,
+    this.initialTab,
+    this.focusRecordId,
+  });
 
   @override
   State<ProjectDetailsScreen> createState() => _ProjectDetailsScreenState();
@@ -137,10 +146,7 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     ];
     final tabViews = <Widget>[
       if (_canViewTasks)
-        TasksTab(
-          tasks: _allInOneData?.tasks ?? [],
-          onChanged: _fetchData,
-        ),
+        TasksTab(tasks: _allInOneData?.tasks ?? [], onChanged: _fetchData),
       if (_canViewJobSheets)
         JobSheetsTab(
           jobSheets: _allInOneData?.jobSheets ?? [],
@@ -158,8 +164,15 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
         ),
       HseTab(projectId: widget.project.id),
       IncidentsTab(projectId: widget.project.id),
-      SnagsTab(projectId: widget.project.id),
-      InspectionsTab(projectId: widget.project.id),
+      SnagsTab(
+        projectId: widget.project.id,
+        focusSnagId: widget.initialTab == 'Snags' ? widget.focusRecordId : null,
+      ),
+      InspectionsTab(
+        projectId: widget.project.id,
+        focusInspectionId:
+            widget.initialTab == 'Inspections' ? widget.focusRecordId : null,
+      ),
       DrawingsTab(
         projectId: widget.project.id,
         onChanged: _fetchData,
@@ -374,6 +387,13 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
               ? const Center(child: Text("No data found"))
               : DefaultTabController(
                   length: tabs.length,
+                  initialIndex: () {
+                    final requested = widget.initialTab?.trim().toLowerCase();
+                    final index = tabs.indexWhere(
+                      (tab) => tab.toLowerCase() == requested,
+                    );
+                    return index < 0 ? 0 : index;
+                  }(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

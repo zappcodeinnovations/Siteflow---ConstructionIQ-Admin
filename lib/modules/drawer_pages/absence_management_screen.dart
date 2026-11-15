@@ -12,7 +12,10 @@ import '../../models/absence_management_model.dart';
 import 'absence_management_controller.dart';
 
 class AbsenceManagementScreen extends StatefulWidget {
-  const AbsenceManagementScreen({super.key});
+  /// A leave request to open straight away (from a notification tap).
+  final int? focusAbsenceId;
+
+  const AbsenceManagementScreen({super.key, this.focusAbsenceId});
 
   @override
   State<AbsenceManagementScreen> createState() =>
@@ -30,7 +33,21 @@ class _AbsenceManagementScreenState extends State<AbsenceManagementScreen> {
   void initState() {
     super.initState();
     _loadUserPermissions();
-    _controller.fetchAbsences();
+    _controller.fetchAbsences().then((_) {
+      final focusId = widget.focusAbsenceId;
+      if (focusId == null || !mounted) return;
+      final matches = _controller.absences.where((record) => record.id == focusId);
+      if (matches.isNotEmpty) {
+        _showDetailsModal(matches.first);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('This leave request is no longer available.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    });
   }
 
   @override

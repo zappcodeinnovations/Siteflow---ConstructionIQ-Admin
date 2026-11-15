@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/fcm_service.dart';
 import 'package:iconly/iconly.dart';
 import '../../../../models/admin_notification_model.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -105,7 +106,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                 notification.id,
               );
               if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
+                ScaffoldMessenger.of(this.context).showSnackBar(
                   SnackBar(
                     content: Text(result['message']),
                     backgroundColor: result['success'] == true
@@ -177,8 +178,12 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
     required bool isDark,
   }) {
     final sentTimestamp = _formatSentTimestamp(notification);
-    final audienceBadge = _formatAudienceBadge(notification.audience);
-    final deliveryStatus = _formatDeliveryStatus(notification);
+    final audienceBadge = notification.isEvent
+        ? notification.module.toUpperCase()
+        : _formatAudienceBadge(notification.audience);
+    final deliveryStatus = notification.isEvent
+        ? (notification.isRead ? 'Opened' : 'New - tap to open')
+        : _formatDeliveryStatus(notification);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -191,7 +196,17 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () {
+          onTap: () async {
+            if (notification.isEvent) {
+              await _controller.markEventRead(notification);
+              FcmService.openNotification({
+                'module': notification.module,
+                'route_name': notification.routeName,
+                'record_id': notification.recordId?.toString() ?? '',
+                'project_id': notification.projectId?.toString() ?? '',
+              });
+              return;
+            }
             showGeneralDialog(
               context: context,
               barrierDismissible: true,
@@ -304,7 +319,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    if (_canDelete)
+                    if (_canDelete && !notification.isEvent)
                       InkWell(
                         borderRadius: BorderRadius.circular(6),
                         onTap: () => _deleteNotification(notification),

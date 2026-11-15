@@ -6,7 +6,14 @@ import '../project_issues_controller.dart';
 
 class InspectionsTab extends StatefulWidget {
   final int projectId;
-  const InspectionsTab({super.key, required this.projectId});
+
+  /// An inspection to open straight away (from a notification tap).
+  final int? focusInspectionId;
+  const InspectionsTab({
+    super.key,
+    required this.projectId,
+    this.focusInspectionId,
+  });
 
   @override
   State<InspectionsTab> createState() => _InspectionsTabState();
@@ -20,7 +27,21 @@ class _InspectionsTabState extends State<InspectionsTab> {
   @override
   void initState() {
     super.initState();
-    _controller.fetchInspections();
+    _controller.fetchInspections().then((_) {
+      final focusId = widget.focusInspectionId;
+      if (focusId == null || !mounted) return;
+      final matches = _controller.inspections.where((item) => item.id == focusId);
+      if (matches.isNotEmpty) {
+        _showCompleteDialog(matches.first);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('This inspection is no longer available.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    });
   }
 
   @override

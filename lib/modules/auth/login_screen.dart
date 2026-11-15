@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/services/fcm_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/auth_service.dart';
@@ -78,7 +79,12 @@ class _LoginScreenState extends State<LoginScreen> {
           onTimeout: () {},
         );
       }
-      if (mounted) Navigator.pushReplacementNamed(context, '/home');
+      if (mounted) {
+        Navigator.pushReplacementNamed(context, '/home');
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          FcmService.processPendingNotification();
+        });
+      }
       return;
     }
 
@@ -227,9 +233,12 @@ class _LoginScreenState extends State<LoginScreen> {
               compact: compact,
               isTablet: isTablet,
               suffixIcon: IconButton(
-                visualDensity: isTablet ? VisualDensity.standard : VisualDensity.compact,
+                visualDensity: isTablet
+                    ? VisualDensity.standard
+                    : VisualDensity.compact,
                 tooltip: obscurePassword ? 'Show password' : 'Hide password',
-                onPressed: () => setState(() => obscurePassword = !obscurePassword),
+                onPressed: () =>
+                    setState(() => obscurePassword = !obscurePassword),
                 icon: Icon(
                   obscurePassword
                       ? Icons.visibility_off_outlined
@@ -255,7 +264,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  onChanged: (value) => setState(() => _rememberMe = value ?? false),
+                  onChanged: (value) =>
+                      setState(() => _rememberMe = value ?? false),
                 ),
               ),
               const SizedBox(width: 4),
@@ -276,7 +286,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   minimumSize: Size(0, isTablet ? 38 : 34),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                onPressed: () => Navigator.pushNamed(context, '/forgot_password'),
+                onPressed: () =>
+                    Navigator.pushNamed(context, '/forgot_password'),
                 child: Text(
                   'Forgot password?',
                   style: TextStyle(
@@ -566,19 +577,22 @@ class _LoginScreenState extends State<LoginScreen> {
                           _tabletPillar(
                             icon: Icons.verified_user_outlined,
                             title: 'SAFE SITES',
-                            subtitle: 'Zero-compromise safety protocols & live audits',
+                            subtitle:
+                                'Zero-compromise safety protocols & live audits',
                           ),
                           const SizedBox(height: 10),
                           _tabletPillar(
                             icon: Icons.groups_rounded,
                             title: 'STRONGER PEOPLE',
-                            subtitle: 'Real-time operative attendance & skill verification',
+                            subtitle:
+                                'Real-time operative attendance & skill verification',
                           ),
                           const SizedBox(height: 10),
                           _tabletPillar(
                             icon: Icons.bar_chart_rounded,
                             title: 'HIGHER STANDARDS',
-                            subtitle: 'Live quality tracking & executive oversight',
+                            subtitle:
+                                'Live quality tracking & executive oversight',
                           ),
                         ],
                       ),
@@ -598,7 +612,10 @@ class _LoginScreenState extends State<LoginScreen> {
             child: SafeArea(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 28),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 36,
+                    vertical: 28,
+                  ),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 450),
                     child: Column(
@@ -614,7 +631,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               horizontal: 34,
                               vertical: 32,
                             ),
-                            child: _loginCardForm(compact: false, isTablet: true),
+                            child: _loginCardForm(
+                              compact: false,
+                              isTablet: true,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 20),
@@ -746,11 +766,7 @@ class _LoginScreenState extends State<LoginScreen> {
             gradient: LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
-              colors: [
-                Color(0xB3122538),
-                Color(0x4D122538),
-                Color(0x11122538),
-              ],
+              colors: [Color(0xB3122538), Color(0x4D122538), Color(0x11122538)],
               stops: [0, .56, 1],
             ),
           ),
