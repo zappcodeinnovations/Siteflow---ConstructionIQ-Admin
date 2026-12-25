@@ -10,6 +10,7 @@ import 'core/utils/app_logger.dart';
 import 'core/services/download_manager.dart';
 import 'core/widgets/download_progress_overlay.dart';
 import 'core/services/app_update_service.dart';
+import 'core/services/app_icon_service.dart';
 import 'core/widgets/app_update_overlay.dart';
 import 'core/services/fcm_service.dart';
 import 'core/widgets/global_keyboard_dismiss.dart';
@@ -260,6 +261,7 @@ void main() async {
 
   runApp(const MyApp());
   WidgetsBinding.instance.addPostFrameCallback((_) {
+    AppIconService.init();
     Future<void>.delayed(
       const Duration(milliseconds: 900),
       FcmService.processPendingNotification,

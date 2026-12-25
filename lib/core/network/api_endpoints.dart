@@ -6,6 +6,7 @@ class ApiEndpoints {
   static const String refresh =
       '/admin/token/refresh/'; // Please verify if this matches your backend
   static const String pushToken = '/push-token/';
+  static const String appIcons = '/app_icons';
 
   // Dashboard
   static const String dashboard = '/admin/dashboard/';
