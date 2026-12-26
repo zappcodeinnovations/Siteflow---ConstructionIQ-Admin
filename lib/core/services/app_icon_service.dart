@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_dynamic_icon_plus/flutter_dynamic_icon_plus.dart';
 import 'package:http/http.dart' as http;
@@ -21,8 +21,10 @@ import '../network/api_endpoints.dart';
 ///   alias switch until the user leaves/closes the app, so calling
 ///   `setAlternateIconName` immediately arms the service safely even in
 ///   release builds.
-/// - On **iOS**, changes are applied immediately while active with
-///   `isSilent: true`, and skipped when already set to avoid repeat work.
+/// - On **iOS**, changes are applied immediately and iOS shows its own "You
+///   have changed the icon" alert. The plugin's silent mode is not used: it
+///   relies on a private Apple API and its Future never completes. The change
+///   is skipped when the icon is already showing, so the alert is not repeated.
 class AppIconService with WidgetsBindingObserver {
   AppIconService._();
 
@@ -40,6 +42,10 @@ class AppIconService with WidgetsBindingObserver {
   static const String _prefsAppliedKey = 'applied_app_icon_key';
   static const Duration _resumeCooldown = Duration(minutes: 15);
   static const Duration _requestTimeout = Duration(seconds: 10);
+
+  static bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
+  static bool get _isAndroid =>
+      defaultTargetPlatform == TargetPlatform.android;
 
   bool _started = false;
   bool _checking = false;
@@ -71,7 +77,7 @@ class AppIconService with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(_checkRemoteIcon());
-    } else if (state == AppLifecycleState.paused && Platform.isAndroid) {
+    } else if (state == AppLifecycleState.paused && _isAndroid) {
       unawaited(_applyPendingAndroidIcon());
     }
   }
@@ -131,7 +137,7 @@ class AppIconService with WidgetsBindingObserver {
         return;
       }
 
-      if (Platform.isAndroid || Platform.isIOS) {
+      if (_isAndroid || _isIOS) {
         // On Android, FlutterDynamicIconPlusService automatically defers
         // the alias switch until the user closes/leaves the app, so calling
         // setAlternateIconName right away ensures the service is armed in
@@ -166,6 +172,12 @@ class AppIconService with WidgetsBindingObserver {
   }
 
   Future<String> _readCurrentIcon(SharedPreferences prefs) async {
+    // On iOS the system is the only source of truth: null means the default
+    // icon is showing, and a cached value could be stale.
+    if (_isIOS) {
+      return await FlutterDynamicIconPlus.alternateIconName ?? defaultIcon;
+    }
+
     try {
       final name = await FlutterDynamicIconPlus.alternateIconName;
       if (name != null && name.isNotEmpty) {
@@ -182,7 +194,7 @@ class AppIconService with WidgetsBindingObserver {
     final iconName = targetIcon == defaultIcon ? null : targetIcon;
     await FlutterDynamicIconPlus.setAlternateIconName(
       iconName: iconName,
-      isSilent: true,
+      isSilent: !_isIOS,
       blacklistBrands: const [],
       blacklistManufactures: const [],
       blacklistModels: const [],

@@ -24,13 +24,25 @@ class FcmService {
         await _initAndroid();
       }
       _registerMessageListeners();
-      final initialMessage = await _messaging.getInitialMessage();
+      final initialMessage = await awaitInitialMessage(
+        _messaging.getInitialMessage(),
+      );
       if (initialMessage != null) {
         _pendingNotification = Map<String, dynamic>.from(initialMessage.data);
       }
     } catch (e, stack) {
       AppLogger.e("FCM Init failed", error: e, stackTrace: stack, tag: "FCM");
     }
+  }
+
+  /// With the iOS UIScene lifecycle, `getInitialMessage()` may never return.
+  /// It is awaited before `runApp`, so it must not be able to block startup.
+  @visibleForTesting
+  static Future<RemoteMessage?> awaitInitialMessage(
+    Future<RemoteMessage?> request,
+  ) {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return request;
+    return request.timeout(const Duration(seconds: 3), onTimeout: () => null);
   }
 
   static void _registerMessageListeners() {

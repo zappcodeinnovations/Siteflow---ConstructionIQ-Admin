@@ -135,7 +135,8 @@
 			<dict>
 				<key>CFBundleIconFiles</key>
 				<array>
-					<string>halloween</string>
+					<string>halloween76x76</string>
+					<string>halloween83.5x83.5</string>
 				</array>
 				<key>UIPrerenderedIcon</key>
 				<false/>
@@ -144,7 +145,8 @@
 			<dict>
 				<key>CFBundleIconFiles</key>
 				<array>
-					<string>christmas</string>
+					<string>christmas76x76</string>
+					<string>christmas83.5x83.5</string>
 				</array>
 				<key>UIPrerenderedIcon</key>
 				<false/>
@@ -153,7 +155,8 @@
 			<dict>
 				<key>CFBundleIconFiles</key>
 				<array>
-					<string>new_year</string>
+					<string>new_year76x76</string>
+					<string>new_year83.5x83.5</string>
 				</array>
 				<key>UIPrerenderedIcon</key>
 				<false/>

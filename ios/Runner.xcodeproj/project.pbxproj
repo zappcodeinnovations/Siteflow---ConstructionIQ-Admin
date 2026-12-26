@@ -21,6 +21,12 @@
 		A1B2C3D4E5F6000400000002 /* christmas@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000400000001 /* christmas@3x.png */; };
 		A1B2C3D4E5F6000500000002 /* new_year@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000500000001 /* new_year@2x.png */; };
 		A1B2C3D4E5F6000600000002 /* new_year@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000600000001 /* new_year@3x.png */; };
+		A1B2C3D4E5F6000700000002 /* halloween76x76@2x~ipad.png in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000700000001 /* halloween76x76@2x~ipad.png */; };
+		A1B2C3D4E5F6000800000002 /* halloween83.5x83.5@2x~ipad.png in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000800000001 /* halloween83.5x83.5@2x~ipad.png */; };
+		A1B2C3D4E5F6000900000002 /* christmas76x76@2x~ipad.png in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000900000001 /* christmas76x76@2x~ipad.png */; };
+		A1B2C3D4E5F6001000000002 /* christmas83.5x83.5@2x~ipad.png in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6001000000001 /* christmas83.5x83.5@2x~ipad.png */; };
+		A1B2C3D4E5F6001100000002 /* new_year76x76@2x~ipad.png in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6001100000001 /* new_year76x76@2x~ipad.png */; };
+		A1B2C3D4E5F6001200000002 /* new_year83.5x83.5@2x~ipad.png in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6001200000001 /* new_year83.5x83.5@2x~ipad.png */; };
 		DFCA3B47D694F8719D85D5E3 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E16413AF4A47E202F09B94F6 /* Pods_RunnerTests.framework */; };
 /* End PBXBuildFile section */
 
@@ -71,6 +77,12 @@
 		A1B2C3D4E5F6000400000001 /* christmas@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "christmas@3x.png"; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000500000001 /* new_year@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "new_year@2x.png"; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000600000001 /* new_year@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "new_year@3x.png"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000700000001 /* halloween76x76@2x~ipad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "halloween76x76@2x~ipad.png"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000800000001 /* halloween83.5x83.5@2x~ipad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "halloween83.5x83.5@2x~ipad.png"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000900000001 /* christmas76x76@2x~ipad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "christmas76x76@2x~ipad.png"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6001000000001 /* christmas83.5x83.5@2x~ipad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "christmas83.5x83.5@2x~ipad.png"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6001100000001 /* new_year76x76@2x~ipad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "new_year76x76@2x~ipad.png"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6001200000001 /* new_year83.5x83.5@2x~ipad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "new_year83.5x83.5@2x~ipad.png"; sourceTree = "<group>"; };
 		A2DE820193FA381A4CC11064 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		AFD4A9FC083BBE5E350B47B2 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		B0724964B8A207FE034DA53E /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
@@ -178,6 +190,12 @@
 				A1B2C3D4E5F6000400000001 /* christmas@3x.png */,
 				A1B2C3D4E5F6000500000001 /* new_year@2x.png */,
 				A1B2C3D4E5F6000600000001 /* new_year@3x.png */,
+				A1B2C3D4E5F6000700000001 /* halloween76x76@2x~ipad.png */,
+				A1B2C3D4E5F6000800000001 /* halloween83.5x83.5@2x~ipad.png */,
+				A1B2C3D4E5F6000900000001 /* christmas76x76@2x~ipad.png */,
+				A1B2C3D4E5F6001000000001 /* christmas83.5x83.5@2x~ipad.png */,
+				A1B2C3D4E5F6001100000001 /* new_year76x76@2x~ipad.png */,
+				A1B2C3D4E5F6001200000001 /* new_year83.5x83.5@2x~ipad.png */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -288,6 +306,12 @@
 				A1B2C3D4E5F6000400000002 /* christmas@3x.png in Resources */,
 				A1B2C3D4E5F6000500000002 /* new_year@2x.png in Resources */,
 				A1B2C3D4E5F6000600000002 /* new_year@3x.png in Resources */,
+				A1B2C3D4E5F6000700000002 /* halloween76x76@2x~ipad.png in Resources */,
+				A1B2C3D4E5F6000800000002 /* halloween83.5x83.5@2x~ipad.png in Resources */,
+				A1B2C3D4E5F6000900000002 /* christmas76x76@2x~ipad.png in Resources */,
+				A1B2C3D4E5F6001000000002 /* christmas83.5x83.5@2x~ipad.png in Resources */,
+				A1B2C3D4E5F6001100000002 /* new_year76x76@2x~ipad.png in Resources */,
+				A1B2C3D4E5F6001200000002 /* new_year83.5x83.5@2x~ipad.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
